@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thu-Thu Battle — City vs Daffodil</title>
+  <style>
+    /* ====== সহজ ও আধুনিক স্টাইল ====== */
+    :root{
+      --bg1:#f0f6ff; --card:#ffffff; --muted:#6b7280;
+      --accent:#0ea5a4; --danger:#ef4444;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter, Poppins, system-ui, -apple-system, 'Segoe UI', Roboto;}
+    body{display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(180deg,var(--bg1),#e8f2ff);}
+    .app{width:100%;max-width:1000px;background:var(--card);border-radius:12px;box-shadow:0 12px 30px rgba(2,6,23,0.08);overflow:hidden}
+    header{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #f1f5f9}
+    header h1{font-size:18px;margin:0}
+    .meta{margin-left:auto;color:var(--muted);font-size:13px}
+
+    .main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px}
+
+    /* Arena */
+    .arena{background:linear-gradient(180deg,#fbfdff,#eef9ff);border-radius:10px;padding:12px;border:1px solid #eef6ff}
+    .field{position:relative;width:100%;height:420px;background:linear-gradient(180deg,#fff,#f8fbff);border-radius:8px;overflow:hidden;display:flex;align-items:center}
+    .ground{position:absolute;left:0;right:0;bottom:0;height:84px;background:linear-gradient(180deg,#e6f0ff,#cfe8ff)}
+    .hud{display:flex;gap:12px;width:100%;align-items:center;padding-bottom:10px}
+
+    .card{display:flex;align-items:center;gap:10px;background:linear-gradient(180deg,#fff,#fbfdff);padding:8px;border-radius:8px;border:1px solid #f1f5f9}
+    .logo img{width:64px;height:64px;border-radius:10px;object-fit:cover}
+    .label{font-weight:700}
+    .sub{font-size:12px;color:var(--muted)}
+
+    .bar{height:14px;background:#e6f0ff;border-radius:999px;overflow:hidden}
+    .bar > i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#10b981);width:100%;transition:width .28s}
+
+    /* sprites */
+    .sprite{position:absolute;width:86px;height:86px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+    .city-sprite{left:36px;top:160px;background:linear-gradient(180deg,#0f172a,#0b1220);box-shadow:0 6px 20px rgba(2,6,23,0.24)}
+    .daffodil-sprite{right:36px;top:160px;background:linear-gradient(180deg,#1f7a8c,#0f6360);box-shadow:0 6px 20px rgba(15,23,42,0.12)}
+
+    .spit{position:absolute;width:18px;height:18px;border-radius:999px;background:#76c893;box-shadow:0 4px 8px rgba(36,96,72,0.12)}
+
+    .controls{display:flex;flex-direction:column;gap:10px}
+    .btns{display:flex;gap:8px}
+    button.btn{background:linear-gradient(180deg,var(--accent),#07847f);color:white;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}
+    button.ghost{background:transparent;border:1px solid #e6eef7;color:var(--muted);padding:9px 12px;border-radius:9px;cursor:pointer}
+
+    .panel{padding:12px;border-left:1px solid #f1f5f9}
+    .log{height:170px;overflow:auto;background:#fbfdff;border-radius:8px;padding:8px;border:1px solid #f1f5f9;font-size:14px}
+    footer{padding:12px 16px;border-top:1px solid #f1f5f9;background:linear-gradient(180deg,transparent,#fbfdff);display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted)}
+
+    @media (max-width:920px){ .main{grid-template-columns:1fr} .field{height:340px} }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <!-- ====== এখানে তুমি চাইলে SVG বদলে image tag দিয়ে দিতে পারবে ====== -->
+      <div style="display:flex;gap:10px;align-items:center">
+        <!-- demo inline SVG (তুমি পরিবর্তন করে image ব্যবহার করবে) -->
+        <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden><rect rx="8" width="64" height="64" fill="#0f172a"></rect><text x="32" y="38" font-size="14" text-anchor="middle" fill="#fff">City</text></svg>
+        <svg width="48" height="48" viewBox="0 0 64 64" aria-hidden><rect rx="8" width="64" height="64" fill="#1f7a8c"></rect><text x="32" y="36" font-size="12" text-anchor="middle" fill="#fff">Daffodil</text></svg>
+      </div>
+
+      <h1>Thu-Thu Battle — City vs Daffodil</h1>
+      <div class="meta">Aim: ↑/↓ or W/S • Shoot: Space or Tap • লেখাটি আছে: Made by Emdadul Islam Khan Arif</div>
+    </header>
+
+    <div class="main">
+      <!-- ====== বাম অংশ: অ্যারেনা (খেলার জায়গা) ====== -->
+      <div class="arena">
+        <div class="hud">
+          <!-- ====== City HUD: এখানে তুমি image tag দিয়ে logo বসাবে ====== -->
+          <div class="card">
+            <div class="logo">
+              <!-- পরিবর্তন করতে: <img src="city_logo.png" alt="City Logo"> -->
+              <img id="cityLogo" src="OIP.webp" alt="City Logo" onerror="this.style.display='none'">
+            </div>
+            <div>
+              <div class="label">City University</div>
+              <div class="sub">Player</div>
+            </div>
+          </div>
+
+          <div style="flex:1"></div>
+
+          <!-- ====== Daffodil HUD ====== -->
+          <div class="card">
+            <div class="logo">
+              <!-- পরিবর্তন করতে: <img src="daffodil_logo.png" alt="Daffodil Logo"> -->
+              <img id="dafLogo" src="th.webp" alt="Daffodil Logo" onerror="this.style.display='none'">
+            </div>
+            <div style="width:220px">
+              <div class="label">Daffodil University</div>
+              <div class="sub">Opponent</div>
+              <div style="margin-top:8px">
+                <div class="bar"><i id="hpBar" style="width:100%"></i></div>
+                <div style="font-size:13px;color:var(--muted);margin-top:6px">Health: <strong id="hpText">100</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====== খেলায় দেখানো গ্রাউন্ড ও স্প্রাইট ====== -->
+        <div class="field" id="field">
+          <div class="ground"></div>
+
+          <!-- City ও Daffodil স্প্রাইট (ইমেজ-ভিত্তিক লোগো ব্যবহার করতে পারো) -->
+          <div id="citySprite" class="sprite city-sprite">
+            <!-- যদি তুমি icon/image ব্যবহার করো তাহলে এখানে <img> বসাও -->
+            <img id="cityLogo" src="OIP.webp" alt="City Logo" onerror="this.style.display='none'">
+          </div>
+
+          <div id="daffodilSprite" class="sprite daffodil-sprite">
+            <img id="dafLogo" src="th.webp" alt="Daffodil Logo" onerror="this.style.display='none'">
+          </div>
+
+          <!-- thu-thu-পপআপ ইমেজ (ডিফল্টভাবে hidden) -->
+          <img id="thuImg" src="OIP (1).webp" alt="Thu-Thu" style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);width:140px;transition:transform .24s ease;pointer-events:none;"/>
+        </div>
+
+        <!-- ====== কন্ট্রোলস ও স্ট্যাট ====== -->
+        <div style="width:100%;display:flex;justify-content:space-between;align-items:center;padding-top:10px">
+          <div class="controls">
+            <div class="btns">
+              <button class="btn" id="shootBtn">Thu-Thu!</button>
+              <button class="ghost" id="autoBtn">Auto (Off)</button>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-top:6px">
+              Score: <strong id="score">0</strong> • Time left: <strong id="timer">60</strong>s
+            </div>
+          </div>
+
+          <div style="font-size:13px;color:var(--muted)">টিপ: মোবাইলে ডান দিক ট্যাপ করে শুট করো</div>
+        </div>
+
+      </div>
+
+      <!-- ====== ডান পাশ: লগ, কন্ট্রোল ও হাই-স্কোর ====== -->
+      <aside class="panel">
+        <div class="stat"><div>High Score</div><div id="high">0</div></div>
+        <div style="height:10px"></div>
+        <div class="log" id="log"></div>
+        <div style="height:10px"></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="resetBtn">Reset</button>
+          <button class="ghost" id="helpBtn">How to play</button>
+          <button class="ghost" id="musicToggle">Music On</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      <!-- ====== নিচে তোমার নাম রেখে দিয়েছি ====== -->
+      <div>Game Made by <strong>Eika</strong></div>
+      <div>Controls: W/S or ↑/↓ • Space • Tap</div>
+    </footer>
+  </div>
+
+  <!-- ====== অডিও ফাইল: এখানে তোমার ফাইলের নাম matching রাখো ====== -->
+  <!-- 1) ব্যাকগ্রাউন্ড মিউজিক (loop) -->
+  <audio id="bgMusic" src="background_music.mp3" preload="auto" loop></audio>
+  <!-- 2) থুথু সাউন্ড ইফেক্ট -->
+  <audio id="thuSound" src="Spit Sound Effect.mp3" preload="auto"></audio>
+
+<script>
+/*
+  নিচে পুরো গেম-লজিক আছে — প্রতিটি অংশে বাংলা মন্তব্য দিলাম
+  গুরুত্বপূর্ণ: অনেক ব্রাউজার autoplay-policy কারণে অডিও প্লে করতে
+  প্রথম ইউজার ইন্টারঅ্যাকশনের প্রয়োজন হতে পারে — তাই প্রথম শুট/ক্লিক
+  এ ব্যাকগ্রাউন্ড মিউজিক চালু করার চেষ্টা করা হয়।
+*/
+
+const field = document.getElementById('field');
+const shootBtn = document.getElementById('shootBtn');
+const autoBtn = document.getElementById('autoBtn');
+const scoreEl = document.getElementById('score');
+const hpBar = document.getElementById('hpBar');
+const hpText = document.getElementById('hpText');
+const log = document.getElementById('log');
+const timerEl = document.getElementById('timer');
+const highEl = document.getElementById('high');
+const citySprite = document.getElementById('citySprite');
+const daffodilSprite = document.getElementById('daffodilSprite');
+const resetBtn = document.getElementById('resetBtn');
+const helpBtn = document.getElementById('helpBtn');
+const musicToggle = document.getElementById('musicToggle');
+const thuImg = document.getElementById('thuImg');
+
+const bgMusic = document.getElementById('bgMusic');   // ব্যাকগ্রাউন্ড মিউজিক এলিমেন্ট
+const thuSound = document.getElementById('thuSound'); // থুথু সাউন্ড ইফেক্ট
+
+// ====== গেম স্টেট ======
+let score = 0;
+let hp = 100;
+let timeLeft = 60;
+let gameOver = false;
+let auto = false;
+let autoInterval = null;
+let lastShot = 0;
+let highScore = parseInt(localStorage.getItem('thu_high') || '0', 10);
+highEl.textContent = highScore;
+
+// ছোট সাহায্যকারী ফাংশন: লগ লিখা
+function logMsg(t) {
+  const time = new Date().toLocaleTimeString();
+  log.innerHTML = `<div style="margin-bottom:6px">[${time}] ${t}</div>` + log.innerHTML;
+}
+
+// ====== ইউজার-টাচ/ক্লিক এ অডিও চালানোর হ্যান্ডল ======
+// অনেক browser আগে থেকে অডিও চালায় না, তাই প্রথম ক্লিকে চালানোর চেষ্টা করা হয়।
+function ensureAudioUnlocked() {
+  // try to play & pause quickly to unlock audio
+  try {
+    if (bgMusic.paused) {
+      bgMusic.play().then(()=>{ bgMusic.pause(); bgMusic.currentTime = 0; }).catch(()=>{ /* ignore */ });
+    }
+    if (thuSound.paused) {
+      thuSound.play().then(()=>{ thuSound.pause(); thuSound.currentTime = 0; }).catch(()=>{ /* ignore */ });
+    }
+  } catch(e){}
+}
+
+// ====== শুট ফাংশন (প্রজেক্টাইল অ্যানিমেশন + হিট লজিক) ======
+function shoot(){
+  if (gameOver) return;
+
+  // rate-limit: দ্রুত-ধারে ক্লিক করলে খুব দ্রুত শুট না হয়
+  const now = Date.now();
+  if (now - lastShot < 200) return;
+  lastShot = now;
+
+  // প্রথম ইউজার ইন্টারঅ্যাকশনের সময় অডিও আনলক/চালু করার চেষ্টা
+  ensureAudioUnlocked();
+
+  // স্পিট এলিমেন্ট তৈরি
+  const s = document.createElement('div');
+  s.className = 'spit';
+  // start position: citySprite কাছাকাছি
+  const startX = citySprite.offsetLeft + citySprite.offsetWidth;
+  const startY = citySprite.offsetTop + citySprite.offsetHeight/2 - 8;
+  s.style.left = (startX) + 'px'; s.style.top = (startY) + 'px';
+  field.appendChild(s);
+
+  // প্লে থুথু সাউন্ড (পজিশন রিসেট করে)
+  try {
+    thuSound.currentTime = 0;
+    thuSound.play().catch(()=>{ /* autoplay blocked */ });
+  } catch(e){}
+
+  // থুথু ছবির ছোট পপ-অ্যানিমেশন দেখাও
+  thuImg.style.transform = 'translate(-50%,-50%) scale(1.12)';
+  setTimeout(()=>{ thuImg.style.transform = 'translate(-50%,-50%) scale(0)'; }, 260);
+
+  // লক্ষ্য x,y
+  const targetX = daffodilSprite.offsetLeft - 28;
+  const targetY = daffodilSprite.offsetTop + daffodilSprite.offsetHeight/2 - 8;
+  const dx = targetX - startX;
+  const dy = targetY - startY;
+  const duration = 650; // ms
+  const start = performance.now();
+
+  function frame(t){
+    const p = Math.min(1, (t - start)/duration);
+    // বেলি-আর্ক: Math.sin(p*Math.PI) দিয়ে সামান্য ওঠানামা
+    s.style.left = (startX + dx*p) + 'px';
+    s.style.top = (startY + dy*p + Math.sin(p*Math.PI)*-16) + 'px';
+
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      // ইমপ্যাক্ট: স্পিট মুছে ফেলো, হেলথ কমাও, স্কোর বাড়াও
+      if (s.parentNode) s.parentNode.removeChild(s);
+      const dmg = Math.floor(Math.random()*12) + 6; // 6-17 ড্যামেজ
+      hp = Math.max(0, hp - dmg);
+      score += dmg;
+      updateHUD();
+      logMsg(`💨 You hit Daffodil for ${dmg} damage!`);
+
+      // ছোট শেক অ্যানিমেশন
+      daffodilSprite.animate([{transform:'translateY(0)'},{transform:'translateY(-18px)'},{transform:'translateY(0)'}],{duration:360});
+
+      if (hp <= 0) endGame();
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+// ====== HUD আপডেট ======
+function updateHUD(){
+  scoreEl.textContent = score;
+  hpBar.style.width = hp + '%';
+  hpText.textContent = hp;
+}
+
+// ====== গেম শেষ ======
+function endGame(){
+  gameOver = true;
+  logMsg(`🏆 You won! Final score ${score}`);
+  if (score > highScore){
+    highScore = score;
+    localStorage.setItem('thu_high', String(score));
+    highEl.textContent = highScore;
+    logMsg('🔥 New high score!');
+  }
+}
+
+// ====== টাইমার (১ সেকেন্ডে একবার) ======
+let timerInterval = setInterval(()=>{
+  if (gameOver) return;
+  timeLeft--; timerEl.textContent = timeLeft;
+  if (timeLeft <= 0){
+    gameOver = true;
+    logMsg(`⏳ Time up! Final score ${score}`);
+    if (score > highScore){
+      highScore = score;
+      localStorage.setItem('thu_high', String(score));
+      highEl.textContent = highScore;
+      logMsg('🔥 New high score!');
+    }
+  }
+}, 1000);
+
+// ====== ইভেন্ট হ্যান্ডলার সংযুক্তি ======
+shootBtn.addEventListener('click', ()=>{
+  // প্রথম শুট হলে ব্যাকগ্রাউন্ড মিউজিক চালাতে চাইলে চেষ্টা করা হচ্ছে
+  if (bgMusic.paused) {
+    // try to play background music; browsers may require user gesture (this click qualifies)
+    bgMusic.play().catch(()=>{ /* autoplay blocked */ });
+    musicToggle.textContent = 'Music On';
+  }
+  shoot();
+});
+
+resetBtn.addEventListener('click', ()=>{ location.reload(); });
+
+helpBtn.addEventListener('click', ()=> {
+  alert('Controls:\\n- Keyboard: W/S or Up/Down (visual) • Space to shoot.\\n- Mobile: Tap right half of field to shoot.\\nObjective: Score as many points by hitting Daffodil within 60 seconds.');
+});
+
+// Auto toggling (auto fire)
+autoBtn.addEventListener('click', ()=>{
+  auto = !auto;
+  autoBtn.textContent = 'Auto (' + (auto ? 'On':'Off') + ')';
+  if (auto) autoInterval = setInterval(shoot, 420);
+  else clearInterval(autoInterval);
+});
+
+// Music toggle button
+musicToggle.addEventListener('click', ()=>{
+  if (bgMusic.paused){
+    bgMusic.play().catch(()=>{ alert('Browser blocked autoplay. Try clicking the game area first.'); });
+    musicToggle.textContent = 'Music On';
+  } else {
+    bgMusic.pause();
+    musicToggle.textContent = 'Music Off';
+  }
+});
+
+// Keyboard controls (space to shoot; w/s visual)
+window.addEventListener('keydown', (e)=>{
+  if (e.code === 'Space'){ e.preventDefault(); shoot(); }
+  if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp'){ citySprite.style.transform = 'translateY(-8px)'; setTimeout(()=>citySprite.style.transform='translateY(0)',150); }
+  if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown'){ citySprite.style.transform = 'translateY(8px)'; setTimeout(()=>citySprite.style.transform='translateY(0)',150); }
+});
+
+// Touch: field-এ ট্যাপ করলে শুট হবে (ডান-প্রান্তে ট্যাপ হলে)
+field.addEventListener('touchstart', (ev)=>{
+  ev.preventDefault();
+  const touch = ev.touches[0];
+  const r = field.getBoundingClientRect();
+  const x = touch.clientX - r.left;
+  if (x > r.width * 0.45) {
+    // ensure audio unlocked on first tap
+    try { bgMusic.play().catch(()=>{}); } catch(e){}
+    shoot();
+  }
+});
+
+// প্রথম ইন্টারঅ্যাকশন হলে অডিও আনলক চেষ্টা (कुछ ब्राउज़ার require)
+document.addEventListener('click', function once(){ ensureAudioUnlocked(); document.removeEventListener('click', once); });
+
+// init
+updateHUD();
+logMsg('Game ready! Click Thu-Thu to start.');
+
+/* =========================
+   উল্লেখ্য (Important notes)
+   - ব্রাউজারগুলো autoplay-policy চালু রাখে: সুতরাং ব্যাকগ্রাউন্ড মিউজিক প্লে করতে
+     প্রথমে ইউজারের ক্লিক/ট্যাপ দরকার হতে পারে। উপরের কোডে আমরা প্রথম ক্লিকে চেষ্টা করছি।
+   - লোগো বা থু-থু ছবিতে সমস্যা হলে (ফাইল না থাকলে) কনসোলে error দেখবে — সহজেই ফাইল নাম ঠিক করে দাও।
+   ========================= */
+</script>
+</body>
+</html>
